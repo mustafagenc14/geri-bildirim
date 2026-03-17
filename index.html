@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kafe Geri Bildirim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-amber-50 flex items-center justify-center p-4">
+
+  <!-- Karşılama Ekranı -->
+  <section
+    id="welcome-screen"
+    class="w-full max-w-sm transition-all duration-300"
+  >
+    <div class="bg-white rounded-2xl shadow-lg p-8 flex flex-col items-center gap-6">
+      <div class="text-3xl font-extrabold text-amber-700 tracking-widest text-center">KAFKAHVE</div>
+      <h1 class="text-2xl font-bold text-amber-800 text-center">Merhaba ☕</h1>
+      <p class="text-gray-500 text-center text-sm">Görüşünüzü bizimle paylaşın</p>
+
+      <button
+        id="btn-sikayet"
+        class="w-full min-h-[48px] px-6 py-3 bg-red-500 hover:bg-red-600 active:bg-red-700 text-white text-lg font-semibold rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-400"
+      >
+        😤 Şikayetim Var
+      </button>
+
+      <button
+        id="btn-oneri"
+        class="w-full min-h-[48px] px-6 py-3 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-lg font-semibold rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400"
+      >
+        💡 Sen Olsan Ne Yapardın?
+      </button>
+    </div>
+  </section>
+
+  <!-- Form Ekranı -->
+  <section
+    id="form-screen"
+    class="w-full max-w-sm transition-all duration-300 hidden"
+  >
+    <div class="bg-white rounded-2xl shadow-lg p-8 flex flex-col gap-5">
+      <h2
+        id="form-title"
+        class="text-xl font-bold text-amber-800"
+      ></h2>
+
+      <textarea
+        id="feedback-text"
+        rows="5"
+        class="w-full border border-gray-300 rounded-xl p-3 text-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-amber-400 transition-colors duration-200"
+        placeholder=""
+      ></textarea>
+
+      <p
+        id="error-msg"
+        class="text-red-500 text-sm hidden"
+      ></p>
+
+      <button
+        id="submit-btn"
+        class="w-full min-h-[48px] px-6 py-3 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-lg font-semibold rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Gönder
+      </button>
+    </div>
+  </section>
+
+  <!-- Teşekkür Ekranı -->
+  <section
+    id="thank-you-screen"
+    class="w-full max-w-sm transition-all duration-300 hidden"
+  >
+    <div class="bg-white rounded-2xl shadow-lg p-8 flex flex-col items-center gap-6">
+      <div class="text-5xl">🙏</div>
+      <h2 class="text-2xl font-bold text-amber-800 text-center">Teşekkürler!</h2>
+      <p class="text-gray-500 text-center text-sm">
+        Geri bildiriminiz için teşekkür ederiz. Görüşleriniz bizim için çok değerli.
+      </p>
+
+      <button
+        id="back-btn"
+        class="w-full min-h-[48px] px-6 py-3 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-lg font-semibold rounded-xl transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400"
+      >
+        Başa Dön
+      </button>
+    </div>
+  </section>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwp88z02If6lLqoNcQquNHccw8EnA2YO1GnAX7Z7jsxHAkKa3ovAA7OXr0_xFAEn8Jr/exec';
+
+    let selectedCategory = null;
+
+    function showScreen(screenId) {
+      const screens = ['welcome-screen', 'form-screen', 'thank-you-screen'];
+      screens.forEach(function(id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function handleCategorySelect(category) {
+      selectedCategory = category;
+      if (category === 'sikayet') {
+        document.getElementById('form-title').textContent = 'Şikayetinizi Yazın';
+        document.getElementById('feedback-text').placeholder = 'Yaşadığınız sorunu kısaca anlatın...';
+      } else if (category === 'oneri') {
+        document.getElementById('form-title').textContent = 'Önerinizi Yazın';
+        document.getElementById('feedback-text').placeholder = 'Fikrinizi bizimle paylaşın...';
+      }
+      showScreen('form-screen');
+    }
+
+    document.getElementById('btn-sikayet').addEventListener('click', function() {
+      handleCategorySelect('sikayet');
+    });
+
+    document.getElementById('btn-oneri').addEventListener('click', function() {
+      handleCategorySelect('oneri');
+    });
+
+    document.getElementById('back-btn').addEventListener('click', function() {
+      showScreen('welcome-screen');
+    });
+
+    function formatDate(date) {
+      var gun  = String(date.getDate()).padStart(2, '0');
+      var ay   = String(date.getMonth() + 1).padStart(2, '0');
+      var yil  = date.getFullYear();
+      var saat = String(date.getHours()).padStart(2, '0');
+      var dak  = String(date.getMinutes()).padStart(2, '0');
+      return gun + '/' + ay + '/' + yil + ' ' + saat + ':' + dak;
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      var mesajMetni = document.getElementById('feedback-text').value.trim();
+      var errorEl = document.getElementById('error-msg');
+      var submitBtn = document.getElementById('submit-btn');
+
+      if (!mesajMetni) {
+        errorEl.textContent = 'Lütfen bir mesaj yazın.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Gönderiliyor...';
+
+      var payload = {
+        tarih: formatDate(new Date()),
+        kategori: selectedCategory === 'sikayet' ? 'Şikayet' : 'Öneri',
+        mesaj: mesajMetni
+      };
+
+      try {
+        await sendFeedback(payload);
+        showScreen('thank-you-screen');
+        document.getElementById('feedback-text').value = '';
+      } catch (e) {
+        errorEl.textContent = e.message || 'Bir hata oluştu. Lütfen tekrar deneyin.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Gönder';
+      }
+    }
+
+    document.getElementById('submit-btn').addEventListener('click', function(event) {
+      handleFormSubmit(event);
+    });
+
+    async function sendFeedback(payload) {
+      if (!GAS_API_URL) {
+        console.error('GAS_API_URL tanımlı değil');
+        var errorEl = document.getElementById('error-msg');
+        errorEl.textContent = "Yapılandırma hatası: API URL'si tanımlı değil.";
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      await fetch(GAS_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify(payload)
+      });
+    }
+  </script>
+</body>
+</html>
